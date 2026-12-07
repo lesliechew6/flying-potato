@@ -1,0 +1,33 @@
+import { dialog, numeric, toast } from "./dialogs.js";
+import { createId, isValidQuantity, roundQuantity, cleanUnit } from "./utils.js";
+import { saveItems } from "./storage.js";
+import { addTransaction, recordAdjustment } from "./transactions.js";
+
+export function addItem(items, details) {
+    const item = {
+        id: createId(),
+        name: details.name.trim(),
+        quantity: roundQuantity(details.quantity),
+        unit: cleanUnit(details.unit),
+        category: details.category,
+        hidden: false,
+        lowStockThreshold: roundQuantity(details.lowStockThreshold ?? 5),
+        expiryDate: details.expiryDate || "",
+        prescription: null,
+        prescriptionVersions: [],
+        transactions: []
+    };
+
+    addTransaction(item, "Opening stock", item.quantity, "Initial inventory");
+    items.push(item);
+    saveItems(items);
+    return item;
+}
+
+export function editItem(items,id,onDone=()=>{}) {
+ const item=items.find(i=>i.id===id);if(!item)return;
+ dialog('Edit item',[
+ {key:'name',label:'Item name',value:item.name,max:500},{key:'quantity',label:'Quantity',value:item.quantity,numeric:true},{key:'unit',label:'Unit name',value:item.unit,max:250},{key:'category',label:'Category',value:item.category,max:250},{key:'threshold',label:'Low-stock threshold',value:item.lowStockThreshold??5,numeric:true},{key:'expiry',label:'Expiry date',type:'date',value:item.expiryDate}
+ ],v=>{const q=numeric(v.quantity),t=numeric(v.threshold);if(!v.name.trim()||!v.unit.trim()||!v.category.trim())return 'Name, unit and category are required.';if(!isValidQuantity(q)||!isValidQuantity(t))return 'Quantity and threshold must be numbers from 0 to 1 trillion.';const old=structuredClone(item);Object.assign(item,{name:v.name.trim(),unit:cleanUnit(v.unit),category:v.category.trim(),lowStockThreshold:roundQuantity(t),expiryDate:v.expiry});recordAdjustment(item,roundQuantity(q));if(!saveItems(items)){Object.assign(item,old);return 'Unable to save changes. Check browser storage.';}toast('Changes saved');onDone();},{preview:v=>isValidQuantity(numeric(v.quantity))?`Stock preview: ${v.quantity} ${v.unit}`:'Enter a valid numerical quantity.'});
+}
+export function removeItem(items,id,onDone=()=>{}){const item=items.find(i=>i.id===id);if(!item)return;dialog('Remove item',[],()=>{const i=items.findIndex(x=>x.id===id);if(i<0)return 'Item not found.';items.splice(i,1);if(!saveItems(items)){items.splice(i,0,item);return 'Unable to save removal. Check browser storage.';}toast('Item removed');onDone();},{message:`Remove ${item.name} and its history? This cannot be undone.`,button:'Remove'});}
