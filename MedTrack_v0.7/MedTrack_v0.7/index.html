@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedTrack v0.7</title>
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem("medtrack-theme") === "dark" ? "dark" : "light"; } catch(e) {}</script>
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <meta name="theme-color" content="#e9dff8">
+    <link rel="stylesheet" href="style.css">
+    <script type="module" src="js/app.js"></script>
+</head>
+<body>
+    <header>
+        <h1>MedTrack 💊</h1>
+        <p>Medication inventory · Prototype</p>
+        <span>Prototype v0.7 — fictional test data only</span>
+    </header>
+
+    <nav aria-label="Main navigation" class="navigation">
+<button data-page="dashboard" aria-current="page">Dashboard</button><button data-page="inventory">Inventory</button><button data-page="history">History</button><button data-page="settings">Settings</button>
+</nav><div class="global-search"><button id="global-search-open">⌕ Find anything in MedTrack… <small>Ctrl+K</small></button></div><main>
+        <section class="panel" data-view="dashboard">
+            <h2>Dashboard</h2>
+            <div class="stats">
+                <div class="stat"><h3 id="medicine-count">0</h3><p>Items tracked</p></div>
+                <div class="stat low"><h3 id="low-count">0</h3><p>Low stock</p></div><div class="stat urgent"><h3 id="out-count">0</h3><p>Out of stock</p></div><div class="stat low"><h3 id="expiring-count">0</h3><p>Expiring soon</p></div><div class="stat urgent"><h3 id="expired-count">0</h3><p>Expired</p></div>
+                <div class="stat"><h3 id="alert-count">0</h3><p>Active warnings</p></div>
+            </div>
+            <h3>Needs attention</h3><div id="alert-list" aria-live="polite"></div>
+            <h3>Stock forecasts</h3><div id="forecast-list"></div>
+        </section>
+
+        <section class="panel" data-view="inventory" hidden>
+            <div class="section-heading"><h2>My Inventory</h2><button id="add-toggle" aria-expanded="false" aria-controls="add-panel">+ Add item</button></div>
+            <input id="search" type="search" placeholder="Search inventory...">
+            <label for="sort">Sort by:</label>
+            <select id="sort">
+                <option value="default">Default order</option>
+                <option value="name">Name (A-Z)</option>
+                <option value="quantity">Quantity (low-high)</option>
+                <option value="quantity-desc">Quantity (high-low)</option>
+            </select>
+            <div class="filters"><div><label for="category-filter">Category</label><select id="category-filter"><option value="">All categories</option></select></div><div><label for="warning-filter">Stock &amp; expiry</label><select id="warning-filter"><option value="">All statuses</option><option value="low">Low stock</option><option value="out">Out of stock</option><option value="expiring">Expiring soon</option><option value="expired">Expired</option><option value="clear">No warnings</option></select></div></div>        <section class="add-form-panel" id="add-panel" hidden>
+            <h2>Add Item</h2>
+            <form id="medicine-form">
+                <label for="medicine-name">Item name</label>
+                <input id="medicine-name" type="text" maxlength="500" placeholder="Enter item name" required>
+
+                <label for="medicine-quantity">Quantity</label>
+                <input id="medicine-quantity" type="number" min="0" max="1000000000000" step="0.001" placeholder="Enter quantity" required>
+
+                <label for="medicine-unit">Unit</label>
+                <input id="medicine-unit" type="text" maxlength="250" value="units" placeholder="e.g. tablets, ml, boxes" required>
+
+                <label for="medicine-category">Category</label>
+                <select id="medicine-category">
+                    <option value="Medicine">Medicine</option>
+                    <option value="Food">Food</option>
+                    <option value="Electronics">Electronics</option>
+                    <option value="Stationery">Stationery</option>
+                    <option value="Other">Other (custom)</option>
+                </select>
+                <input id="custom-category" type="text" maxlength="250" placeholder="Enter your own category" hidden>
+
+                <details class="optional-settings">
+                    <summary>Optional warning settings</summary>
+                    <label for="medicine-threshold">Low-stock warning threshold</label>
+                    <input id="medicine-threshold" type="number" min="0" max="1000000000000" step="0.001" value="5">
+                    <label for="medicine-expiry">Expiry date (if applicable)</label>
+                    <input id="medicine-expiry" type="date">
+                    <p class="hint">Expiry warnings use the date entered here. Leave it blank if it does not apply.</p>
+                </details>
+
+                <button type="submit">Add Item</button>
+            </form>
+        </section>
+<div class="glass-presets"><button id="recent-open" type="button">Recently viewed</button><button id="recycle-open" type="button">Recycle bin</button></div><div id="medicine-list"></div>
+        </section>
+
+
+    <section class="panel" data-view="history" hidden><h2>Stock movement history</h2><p class="hint">Recorded movements across current inventory items. Prescription versions remain on each item.</p><div id="history-list"></div></section>
+<section class="panel" data-view="settings" hidden><h2>Settings</h2><label for="theme-select">Appearance</label><select id="theme-select"><option value="light">Light</option><option value="dark">Dark</option><option value="system">System</option></select><p class="hint">Your theme preference is saved separately from inventory.</p><div id="appearance-controls"></div><h3 id="install-heading">Install MedTrack</h3><button id="install-app">Install / installation help</button><p id="offline-status" role="status">Checking offline support…</p><h3>Diagnostics</h3><p class="hint">Run isolated forecast checks with fictional data. Does not touch inventory.</p><button id="run-diagnostics" type="button">Run diagnostics</button><pre id="diagnostics-output" aria-live="polite" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre><h3>Local data</h3><p>Inventory is stored in this browser. Keep the same browser and server address and port when upgrading.</p><button id="backup">Export text backup (.json)</button><button id="full-backup">Full backup with images (.zip)</button><label>Restore backup (replaces inventory)<input id="restore-backup" type="file" accept=".json,.zip"></label><p class="hint">Prototype v0.7 · Fictional test data only. Not a medication decision tool.</p></section></main>
+
+    <footer>MedTrack v0.7 — prototype; fictional test data only.</footer>
+<script type="module" src="js/pwa.js"></script>
+</body>
+</html>

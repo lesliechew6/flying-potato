@@ -1,0 +1,55 @@
+PASS linear at 175°, 180° and 0° uses animated stop coordinates
+PASS stripe flow preserves repeat count
+PASS radial centre movement and pulsing
+PASS conic rotates, static conic remains static
+PASS 500 and extremely long repeat counts blend
+PASS direction reverse and perpendicular fallback
+PASS filter catches ordinary, capital and stretched profanity
+PASS filter allows medical/anatomical and censored words
+PASS custom allowlist, blocklist and off mode
+PASS history deduplicates and retains latest ten
+PASS history opt out
+PASS inventory storage key unchanged
+PASS movement and auditable undo
+PASS recycle/restore preserves ID, history and prescription
+14 checks passed.
+PASS daily supply and reorder dates
+PASS weekly amount averaged
+PASS no prescription and PRN rejected
+PASS unit mismatch rejected
+PASS case and whitespace matching
+PASS missing and future verification rejected
+PASS zero or invalid amount rejected
+PASS future and ended schedule rejected
+PASS expiry and course cutoff suppress runout and reorder
+PASS zero stock and immediate reorder
+PASS fractional days and conservative reorder
+PASS invalid dates and settings
+PASS huge forecast does not throw
+PASS linked radial movement changes with angle
+PASS custom angle stays independent
+15 forecast and direction checks passed.
+PASS Historical usage excludes non-use, reversals and today
+PASS Zero-use days included
+PASS No positive use rejected
+PASS Short observation rejected
+PASS Stale confirmation rejected
+PASS Wrong unit rejected
+PASS Changed unit within period rejected
+PASS Duplicate transaction ID rejected
+PASS Unmatched reversal rejected
+PASS Legacy reversal link supported
+PASS Future movement rejected
+PASS Invalid usage rejected
+PASS Historical expiry boundary respected
+PASS Historical PRN observation allowed
+PASS Manual confirmed rate
+PASS Manual missing source rejected
+PASS Manual stale confirmation rejected
+PASS Unknown source rejected
+PASS Expired stock rejected
+PASS Zero stock immediately due
+20/20 checks passed.
+
+All JavaScript syntax checks passed. Cache references verified.
+Browser UI test blocked: ERR_BLOCKED_BY_ADMINISTRATOR on localhost.
